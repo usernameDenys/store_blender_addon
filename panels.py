@@ -2,71 +2,108 @@ import bpy
 from bpy.types import Panel
 
 
-class GONDOLA_PT_panel(Panel):
-    bl_label       = "Gondola"
-    bl_idname      = "GONDOLA_PT_panel"
+# ---------------------------------------------------------------------------
+# Root panel  (defines the tab; draws nothing itself)
+# ---------------------------------------------------------------------------
+
+class STORE_PT_main(Panel):
+    bl_label       = "Store Generator"
+    bl_idname      = "STORE_PT_main"
     bl_space_type  = "VIEW_3D"
     bl_region_type = "UI"
     bl_category    = "Store Generator"
 
     def draw(self, context):
+        pass
+
+
+# ---------------------------------------------------------------------------
+# Sub-panel: Gondola
+# ---------------------------------------------------------------------------
+
+class STORE_PT_gondola(Panel):
+    bl_label       = "Gondola"
+    bl_idname      = "STORE_PT_gondola"
+    bl_space_type  = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category    = "Store Generator"
+    bl_parent_id   = "STORE_PT_main"
+
+    def draw(self, context):
         layout = self.layout
         props  = context.scene.gondola_props
 
-        # ── Single Gondola ────────────────────────────────────────────────
-        box = layout.box()
-        box.label(text="Single Gondola", icon="MESH_CUBE")
-
-        col = box.column(align=True)
-        col.prop(props, "gondola_width")
-        col.prop(props, "gondola_depth")
-        col.prop(props, "gondola_height")
-
-        col.separator()
+        col = layout.column(align=True)
+        col.prop(props, "elements")
         col.prop(props, "shelf_count")
-        col.prop(props, "base_height")
-        col.prop(props, "double_sided")
-        col.prop(props, "sections")
-
-        col.separator()
-
-        # ── Articles ──────────────────────────────────────────────────────
-        sub = box.box()
-        sub.label(text="Articles", icon="LINENUMBERS_ON")
-        scol = sub.column(align=True)
-        scol.prop(props, "base_article")
-        scol.prop(props, "cap_article")
-        scol.prop(props, "upright_article")
-        scol.prop(props, "shelf_article")
-
-        col.separator()
-        col.operator("gondola.add_single", icon="ADD")
 
         layout.separator()
 
-        # ── Store Layout ──────────────────────────────────────────────────
-        box = layout.box()
-        box.label(text="Store Layout", icon="GRID")
+        # Island toggle + depths
+        col = layout.column(align=True)
+        col.prop(props, "island")
 
-        col = box.column(align=True)
+        row = col.row(align=True)
+        row.prop(props, "depth_A")
+
+        # depth_B shown but greyed out when not island
+        row = col.row(align=True)
+        row.enabled = props.island
+        row.prop(props, "depth_B")
+
+        layout.separator()
+        layout.operator("gondola.add_single", icon="ADD")
+
+
+# ---------------------------------------------------------------------------
+# Sub-panel: Store Layout
+# ---------------------------------------------------------------------------
+
+class STORE_PT_layout(Panel):
+    bl_label       = "Store Layout"
+    bl_idname      = "STORE_PT_layout"
+    bl_space_type  = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category    = "Store Generator"
+    bl_parent_id   = "STORE_PT_main"
+
+    def draw(self, context):
+        layout = self.layout
+        props  = context.scene.gondola_props
+
+        col = layout.column(align=True)
         col.prop(props, "aisle_count")
         col.prop(props, "gondolas_per_aisle")
+
+        layout.separator()
+
+        col = layout.column(align=True)
         col.prop(props, "aisle_spacing")
         col.prop(props, "gondola_spacing")
-        col.prop(props, "layout_origin")
 
-        col.separator()
+        layout.separator()
+
+        layout.prop(props, "layout_origin")
+
+        layout.separator()
+
+        col = layout.column(align=True)
         col.operator("gondola.generate_layout", icon="PLAY")
         col.operator("gondola.clear_layout",    icon="TRASH")
-        col.separator()
-        col.operator("gondola.export_bom",      icon="EXPORT")
+
+        layout.separator()
+        layout.operator("gondola.export_bom", icon="EXPORT")
 
 
 # ---------------------------------------------------------------------------
 # Registration
 # ---------------------------------------------------------------------------
 
-classes = [GONDOLA_PT_panel]
+classes = [
+    STORE_PT_main,
+    STORE_PT_gondola,
+    STORE_PT_layout,
+]
 
 
 def register():
